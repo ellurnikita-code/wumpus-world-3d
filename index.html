@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wumpus World 3D</title>
+  <style>
+    :root {
+  --bg: #06111f;
+  --panel: #0b1b2d;
+  --panel2: #142c43;
+  --line: #294965;
+  --text: #edf6ff;
+  --muted: #9bb2c9;
+  --cyan: #52d5f2;
+  --green: #43d39e;
+  --gold: #ffd166;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: var(--text);
+  background: radial-gradient(
+    ellipse at top right,
+    #153e60,
+    #08182a 55%,
+    #040b15
+  );
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#sidebar {
+  width: 350px;
+  flex: 0 0 350px;
+  padding: 24px 19px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #102b43, #071525);
+  border-right: 1px solid var(--line);
+  box-shadow: 8px 0 30px #0007;
+}
+
+h1 {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  margin: 0;
+  color: white;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 7px 0 22px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--cyan);
+  margin: 23px 0 12px;
+}
+
+h2:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #dceafa;
+  margin: 11px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+select {
+  width: 100%;
+  padding: 10px;
+  background: var(--panel2);
+  color: white;
+  border: 1px solid #416080;
+  border-radius: 9px;
+}
+
+button {
+  background: linear-gradient(135deg, #168c77, #25c49a);
+  color: #041b1b;
+  border: 1px solid #48d5b0;
+  padding: 11px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  margin: 5px 5px 3px 0;
+  font-size: 12px;
+  font-weight: 750;
+  transition: 0.2s;
+  box-shadow: 0 5px 16px #0004;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+
+button.secondary {
+  background: #17344f;
+  color: white;
+  border-color: #416080;
+}
+
+.primary-action {
+  padding: 13px 25px;
+  font-size: 14px;
+  background: linear-gradient(135deg, #35d6a3, #75e7c3);
+  color: #05251e;
+  border: none;
+}
+
+.check {
+  font-size: 12px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 11px 0;
+  color: #c5d7e8;
+}
+
+input[type=checkbox] {
+  accent-color: var(--cyan);
+  width: 15px;
+  height: 15px;
+}
+
+#stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #102b43, #091827);
+}
+
+#stats .stat {
+  padding: 11px;
+  border-radius: 9px;
+  background: #183650;
+  border: 1px solid #294965;
+}
+
+#stats .stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+#stats .stat b {
+  display: block;
+  color: white;
+  font-size: 15px;
+}
+
+#stats .stat:first-child {
+  background: linear-gradient(135deg, #254c70, #12616d);
+  border-color: var(--cyan);
+  grid-column: span 2;
+}
+
+#stats .stat:first-child b {
+  color: var(--gold);
+  font-size: 23px;
+}
+
+#banner {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #103b43;
+  border: 1px solid #278b83;
+  color: #8ff3d4;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#log {
+  font-size: 11px;
+  font-family: Consolas, monospace;
+  background: #06111d;
+  border: 1px solid var(--line);
+  padding: 12px 10px 12px 28px;
+  border-radius: 10px;
+  height: 190px;
+  overflow-y: auto;
+  color: #c5d7e8;
+}
+
+#log li {
+  margin-bottom: 8px;
+}
+
+#log .good {
+  color: #69e6b5;
+}
+
+#log .bad {
+  color: #ff8585;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.legend div {
+  font-size: 11px;
+  color: #c5d7e8;
+}
+
+.legend span {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+#main {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(
+    ellipse at center,
+    #204968,
+    #0b2035 65%,
+    #06111f
+  );
+}
+
+#scene {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#minimap {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 165px;
+  height: 165px;
+  background: #071525;
+  border: 2px solid #52d5f2;
+  border-radius: 15px;
+  z-index: 2;
+  box-shadow: 0 10px 30px #0008;
+  padding: 5px;
+}
+
+#hint {
+  position: absolute;
+  bottom: 17px;
+  left: 18px;
+  font-size: 11px;
+  color: #d2e8f7;
+  background: #071525dd;
+  border: 1px solid #31516f;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+
+/* Welcome and result screens */
+
+#welcome,
+#victory {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  background: #020916df;
+  backdrop-filter: blur(9px);
+  text-align: center;
+  padding: 20px;
+}
+
+#welcome {
+  display: flex;
+}
+
+#welcome .panel,
+#victory .panel {
+  width: min(100%, 460px);
+  padding: 35px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #174665, #091b30);
+  border: 2px solid var(--cyan);
+  box-shadow: 0 20px 70px #000b, 0 0 30px #52d5f233;
+}
+
+#welcome .eyebrow {
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+#welcome h2,
+#victory h2 {
+  display: block;
+  font-size: 30px;
+  color: var(--gold);
+  margin: 0 0 15px;
+}
+
+#welcome h2:after,
+#victory h2:after {
+  display: none;
+}
+
+#welcome p,
+#victoryText {
+  color: #d5e8f8;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+#welcome .features {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 20px 0;
+}
+
+#welcome .features span {
+  background: #0a263d;
+  border: 1px solid #28516d;
+  color: #bfeeff;
+  padding: 8px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+}
+
+#resultTitle.won {
+  color: var(--gold);
+}
+
+#resultTitle.dead {
+  color: #ff7777;
+}
+
+.control-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  padding: 11px;
+  background: #0a1b2b;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+    flex-direction: column;
+  }
+
+  #sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #main {
+    height: 65vh;
+    min-height: 450px;
+  }
+
+  #minimap {
+    width: 115px;
+    height: 115px;
+    top: 10px;
+    right: 10px;
+  }
+}
+  </style>
+   
+</head>
+<body>
+  <div id="sidebar">
+    <h1>Wumpus World 3D</h1>
+    <div class="sub">Logic agent with knowledge-base inference</div>
+
+    <h2>Setup</h2>
+    <label>Board size: <span id="sizeVal">4</span></label>
+    <input type="range" id="size" min="4" max="8" value="4" />
+    <label>Difficulty</label>
+    <select id="difficulty" style="width:100%;padding:7px;background:#102a45;color:#e6edf3;border:1px solid #416080;border-radius:6px">
+      <option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option>
+    </select>
+    <label>Pit probability: <span id="pitVal">0.20</span></label>
+    <input type="range" id="pit" min="0.05" max="0.4" step="0.05" value="0.2" />
+    <label>Auto-run delay: <span id="speedVal">500</span> ms</label>
+    <input type="range" id="speed" min="100" max="1500" step="100" value="500" />
+
+    <div>
+      <button id="newBtn">New World</button>
+      <button id="stepBtn" class="secondary">Step</button>
+      <button id="autoBtn" class="secondary">Auto Run</button>
+    </div>
+
+    <h2>Display</h2>
+    <label class="check"><input type="checkbox" id="reveal" /> Reveal true world (god view)</label>
+    <label class="check"><input type="checkbox" id="heat" /> Risk heatmap on unknown cells</label>
+
+    <h2>Status</h2>
+    <div id="stats"></div>
+    <h2>Features</h2>
+    <label class="check"><input type="checkbox" id="showPath" checked /> Show agent path</label>
+    <label class="check"><input type="checkbox" id="sound" checked /> Sound effects</label>
+    <div class="control-note">Keyboard: Arrow keys / WASD = move camera focus; Space = one AI step; Enter = auto-run / pause.</div>
+    <div id="banner"></div>
+
+    <h2>Legend</h2>
+    <div class="legend">
+      <div><span style="background:#3d5a80"></span>Visited</div>
+      <div><span style="background:#2f6b4a"></span>Proven safe</div>
+      <div><span style="background:#8b2d2d"></span>Proven hazard</div>
+      <div><span style="background:#2a2f3a"></span>Unknown (heatmap tints by risk)</div>
+      <div><span style="background:#4cc9f0"></span>Agent</div>
+      <div><span style="background:#9b2335"></span>Wumpus</div>
+      <div><span style="background:#ffd34d"></span>Gold</div>
+    </div>
+
+    <h2>Agent reasoning log</h2>
+    <ul id="log"></ul>
+  </div>
+
+  <div id="main">
+    <canvas id="scene"></canvas>
+    <canvas id="minimap" width="360" height="360" title="World minimap"></canvas>
+    <div id="victory"><div class="panel"><h2>🏆 Victory!</h2><div id="victoryText">Gold returned safely.</div><button id="playAgain">Play Again</button></div></div>
+    <div id="hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
